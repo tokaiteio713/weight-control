@@ -1,0 +1,20 @@
+[
+  {"name": "跑步（慢跑 8km/h）", "met": 8.0, "category": "跑步"},
+  {"name": "跑步（中速 10km/h）", "met": 10.0, "category": "跑步"},
+  {"name": "跑步（快跑 12km/h）", "met": 12.5, "category": "跑步"},
+  {"name": "快走（6km/h）", "met": 5.0, "category": "步行"},
+  {"name": "散步（4km/h）", "met": 3.0, "category": "步行"},
+  {"name": "骑行（休闲 15km/h）", "met": 6.0, "category": "骑行"},
+  {"name": "骑行（中速 20km/h）", "met": 8.0, "category": "骑行"},
+  {"name": "跳绳（中速）", "met": 10.0, "category": "跳绳"},
+  {"name": "跳绳（快速）", "met": 12.0, "category": "跳绳"},
+  {"name": "游泳（蛙泳）", "met": 7.0, "category": "游泳"},
+  {"name": "游泳（自由泳）", "met": 10.0, "category": "游泳"},
+  {"name": "椭圆机", "met": 5.0, "category": "器械"},
+  {"name": "划船机（中速）", "met": 7.0, "category": "器械"},
+  {"name": "爬楼梯", "met": 8.0, "category": "其他"},
+  {"name": "HIIT 训练", "met": 12.0, "category": "其他"},
+  {"name": "有氧操", "met": 6.5, "category": "其他"},
+  {"name": "瑜伽", "met": 3.0, "category": "其他"},
+  {"name": "太极", "met": 3.0, "category": "其他"}
+]

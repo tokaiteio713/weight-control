@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>体重控制助手</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ==================== 顶部栏 ==================== -->
+<div class="header" id="header">
+  <span id="headerTitle">仪表盘</span>
+  <span class="settings-link" onclick="showSettings()" title="设置">⚙️</span>
+</div>
+
+<!-- ==================== 仪表盘页面 ==================== -->
+<div class="page active" id="page-dashboard">
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-value" id="dashCalIn">0</div>
+      <div class="stat-label">摄入（千卡）</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="stat-value" id="dashCalOut">0</div>
+      <div class="stat-label">消耗（千卡）</div>
+    </div>
+    <div class="stat-card" id="dashNetCard">
+      <div class="stat-value" id="dashNet">0</div>
+      <div class="stat-label">净热量</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 今日热量概览</div>
+    <div class="calorie-ring">
+      <div class="ring-container">
+        <canvas id="calorieRing"></canvas>
+        <div class="ring-center">
+          <div class="ring-value" id="ringRemain">2000</div>
+          <div class="ring-label">剩余（千卡）</div>
+        </div>
+      </div>
+      <div class="calorie-details">
+        <div class="cd-row"><span class="cd-dot" style="background:#4CAF50"></span> 摄入: <b id="cdIn">0</b> 千卡</div>
+        <div class="cd-row"><span class="cd-dot" style="background:#FF9800"></span> 消耗: <b id="cdOut">0</b> 千卡</div>
+        <div class="cd-row"><span class="cd-dot" style="background:#2196F3"></span> 目标: <b id="cdTarget">2000</b> 千卡</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚖️ 体重</div>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-value" id="dashWeight">--</div>
+        <div class="stat-label">最新体重 (kg)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="dashBMI">--</div>
+        <div class="stat-label">BMI</div>
+      </div>
+      <div class="stat-card" id="dashChangeCard">
+        <div class="stat-value" id="dashChange">--</div>
+        <div class="stat-label">7天变化 (kg)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏃 本周运动</div>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-value" id="dashWorkoutDays">0</div>
+        <div class="stat-label">运动天数</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-value" id="dashAvgCalOut">0</div>
+        <div class="stat-label">日均消耗（千卡）</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="quickAddMeal()">🍽️ 快速记录饮食</button>
+  <button class="btn btn-accent" onclick="quickAddWorkout()" style="margin-top:8px">🏃 快速记录运动</button>
+</div>
+
+<!-- ==================== 体重页面 ==================== -->
+<div class="page" id="page-weight">
+  <div class="card">
+    <div class="card-title">📈 体重趋势</div>
+    <div class="chart-container">
+      <canvas id="weightChart"></canvas>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-sm btn-outline chart-range active" data-days="7">7天</button>
+      <button class="btn btn-sm btn-outline chart-range" data-days="30">30天</button>
+      <button class="btn btn-sm btn-outline chart-range" data-days="90">90天</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 体重记录</div>
+    <div id="weightList"></div>
+  </div>
+
+  <button class="fab" onclick="showWeightModal()">+</button>
+</div>
+
+<!-- ==================== 饮食页面 ==================== -->
+<div class="page" id="page-diet">
+  <div class="form-group">
+    <input type="date" class="form-input" id="dietDate" onchange="loadDietPage()">
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 今日营养</div>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-value" id="dietCalTotal">0</div>
+        <div class="stat-label">总热量（千卡）</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-value" id="dietProtein">0</div>
+        <div class="stat-label">蛋白质 (g)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="dietFat">0</div>
+        <div class="stat-label">脂肪 (g)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="dietCarbs">0</div>
+        <div class="stat-label">碳水 (g)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🍽️ 餐次记录</div>
+    <div id="mealList"></div>
+  </div>
+
+  <button class="fab" onclick="showMealModal()">+</button>
+</div>
+
+<!-- ==================== 运动页面 ==================== -->
+<div class="page" id="page-exercise">
+  <div class="card">
+    <div class="card-title">🏃 本周运动统计</div>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-value" id="exTotalCal">0</div>
+        <div class="stat-label">总消耗（千卡）</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-value" id="exTotalMin">0</div>
+        <div class="stat-label">总时长（分钟）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="exDays">0</div>
+        <div class="stat-label">运动天数</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 运动记录</div>
+    <div id="workoutList"></div>
+  </div>
+
+  <button class="fab" onclick="showWorkoutModal()">+</button>
+</div>
+
+<!-- ==================== 设置模态框 ==================== -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">⚙️ 个人设置</span>
+      <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>身高 (cm)</label>
+      <input type="number" class="form-input" id="setHeight" placeholder="例如: 170" step="0.1" min="0">
+    </div>
+    <div class="form-group">
+      <label>目标体重 (kg)</label>
+      <input type="number" class="form-input" id="setTargetWeight" placeholder="例如: 65" step="0.1" min="0">
+    </div>
+    <div class="form-group">
+      <label>每日热量目标 (千卡)</label>
+      <input type="number" class="form-input" id="setCalTarget" placeholder="例如: 2000" min="0">
+    </div>
+    <div class="form-group">
+      <label>活动水平</label>
+      <select class="form-select" id="setActivity">
+        <option value="sedentary">久坐不动</option>
+        <option value="light">轻度活动</option>
+        <option value="moderate">中度活动</option>
+        <option value="active">积极运动</option>
+        <option value="very_active">高强度运动</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="saveSettings()">💾 保存设置</button>
+  </div>
+</div>
+
+<!-- ==================== 体重记录模态框 ==================== -->
+<div class="modal-overlay" id="weightModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">⚖️ 记录体重</span>
+      <button class="modal-close" onclick="closeModal('weightModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>日期</label>
+      <input type="date" class="form-input" id="weightDate">
+    </div>
+    <div class="form-group">
+      <label>体重 (kg)</label>
+      <input type="number" class="form-input" id="weightValue" placeholder="例如: 70.5" step="0.1" min="0">
+    </div>
+    <div class="form-group">
+      <label>备注</label>
+      <input type="text" class="form-input" id="weightNote" placeholder="可选">
+    </div>
+    <button class="btn btn-primary" onclick="saveWeight()">💾 保存记录</button>
+  </div>
+</div>
+
+<!-- ==================== 饮食记录模态框 ==================== -->
+<div class="modal-overlay" id="mealModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🍽️ 记录饮食</span>
+      <button class="modal-close" onclick="closeModal('mealModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" class="form-input" id="mealDate">
+      </div>
+      <div class="form-group">
+        <label>餐次</label>
+        <select class="form-select" id="mealType">
+          <option value="breakfast">🥐 早餐</option>
+          <option value="lunch">🍱 午餐</option>
+          <option value="dinner">🍲 晚餐</option>
+          <option value="snack">🍪 加餐</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>搜索食物</label>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="form-input" id="foodSearch" placeholder="输入食物名称搜索..." oninput="searchFoods()" autocomplete="off">
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <div class="form-group">
+      <label>食物名称</label>
+      <input type="text" class="form-input" id="mealFoodName" placeholder="选择或手动输入" readonly>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>份量 (g)</label>
+        <input type="number" class="form-input" id="mealAmount" placeholder="克" min="0" value="100" oninput="calcMealCalories()">
+      </div>
+      <div class="form-group">
+        <label>热量 (千卡)</label>
+        <input type="number" class="form-input" id="mealCalories" placeholder="自动计算" min="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>蛋白质 (g)</label>
+        <input type="number" class="form-input" id="mealProtein" placeholder="0" min="0" step="0.1">
+      </div>
+      <div class="form-group">
+        <label>脂肪 (g)</label>
+        <input type="number" class="form-input" id="mealFat" placeholder="0" min="0" step="0.1">
+      </div>
+      <div class="form-group">
+        <label>碳水 (g)</label>
+        <input type="number" class="form-input" id="mealCarbs" placeholder="0" min="0" step="0.1">
+      </div>
+    </div>
+    <input type="hidden" id="selectedFoodData">
+    <button class="btn btn-primary" onclick="saveMeal()">💾 保存记录</button>
+  </div>
+</div>
+
+<!-- ==================== 运动记录模态框 ==================== -->
+<div class="modal-overlay" id="workoutModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🏃 记录运动</span>
+      <button class="modal-close" onclick="closeModal('workoutModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" class="form-input" id="workoutDate">
+      </div>
+      <div class="form-group">
+        <label>强度</label>
+        <select class="form-select" id="workoutIntensity" onchange="calcWorkoutCalories()">
+          <option value="low">轻度</option>
+          <option value="moderate">中度</option>
+          <option value="high">高强度</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>选择运动类型</label>
+      <div class="exercise-grid" id="exerciseGrid"></div>
+    </div>
+    <input type="hidden" id="selectedExercise" value="">
+    <input type="hidden" id="selectedMET" value="">
+    <div class="form-row">
+      <div class="form-group">
+        <label>时长 (分钟)</label>
+        <input type="number" class="form-input" id="workoutDuration" placeholder="分钟" min="0" value="30" oninput="calcWorkoutCalories()">
+      </div>
+      <div class="form-group">
+        <label>消耗热量 (千卡)</label>
+        <input type="number" class="form-input" id="workoutCalories" placeholder="自动计算" min="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>备注</label>
+      <input type="text" class="form-input" id="workoutNote" placeholder="可选">
+    </div>
+    <button class="btn btn-primary" onclick="saveWorkout()">💾 保存记录</button>
+  </div>
+</div>
+
+<!-- ==================== 底部导航 ==================== -->
+<div class="bottom-nav">
+  <div class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard')">
+    <span class="nav-icon">🏠</span> 仪表盘
+  </div>
+  <div class="nav-item" data-page="weight" onclick="switchPage('weight')">
+    <span class="nav-icon">⚖️</span> 体重
+  </div>
+  <div class="nav-item" data-page="diet" onclick="switchPage('diet')">
+    <span class="nav-icon">🍽️</span> 饮食
+  </div>
+  <div class="nav-item" data-page="exercise" onclick="switchPage('exercise')">
+    <span class="nav-icon">🏃</span> 运动
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script src="/js/weight.js"></script>
+<script src="/js/diet.js"></script>
+<script src="/js/exercise.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>
